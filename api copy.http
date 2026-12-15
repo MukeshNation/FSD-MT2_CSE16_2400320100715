@@ -1,0 +1,127 @@
+@base = http://localhost:5000
+
+### health
+GET {{base}}/health
+
+### Module 1 - create product
+POST {{base}}/api/products
+Content-Type: application/json
+
+{
+  "productName": "Wireless Mouse",
+  "category": "Electronics",
+  "price": 799,
+  "stock": 25,
+  "description": "2.4 GHz wireless mouse"
+}
+
+### create product - missing category (expect 400)
+POST {{base}}/api/products
+Content-Type: application/json
+
+{ "productName": "Pen", "price": 10, "stock": 5 }
+
+### create product - price zero (expect 400)
+POST {{base}}/api/products
+Content-Type: application/json
+
+{ "productName": "Pen", "category": "Stationery", "price": 0, "stock": 5 }
+
+### create product - negative stock (expect 400)
+POST {{base}}/api/products
+Content-Type: application/json
+
+{ "productName": "Pen", "category": "Stationery", "price": 10, "stock": -2 }
+
+### list all products
+GET {{base}}/api/products
+
+### list by category
+GET {{base}}/api/products?category=Electronics
+
+### search by name
+GET {{base}}/api/products?search=mouse
+
+### get one product - paste a real id
+GET {{base}}/api/products/PASTE_PRODUCT_ID
+
+### get one product - bad id (expect 400)
+GET {{base}}/api/products/123
+
+### get one product - not found (expect 404)
+GET {{base}}/api/products/507f1f77bcf86cd799439011
+
+### update product
+PUT {{base}}/api/products/PASTE_PRODUCT_ID
+Content-Type: application/json
+
+{ "price": 699, "stock": 30 }
+
+### delete product (expect 204)
+DELETE {{base}}/api/products/PASTE_PRODUCT_ID
+
+### Module 2 - add to cart
+POST {{base}}/api/cart
+Content-Type: application/json
+
+{ "userName": "mukesh", "productId": "PASTE_PRODUCT_ID", "quantity": 2 }
+
+### add more than stock (expect 400)
+POST {{base}}/api/cart
+Content-Type: application/json
+
+{ "userName": "mukesh", "productId": "PASTE_PRODUCT_ID", "quantity": 999 }
+
+### view cart of a user
+GET {{base}}/api/cart/mukesh
+
+### update quantity (use the cart item _id)
+PUT {{base}}/api/cart/PASTE_CART_ID
+Content-Type: application/json
+
+{ "quantity": 3 }
+
+### remove an item from cart (expect 204)
+DELETE {{base}}/api/cart/PASTE_CART_ID
+
+### Module 3 - place order
+POST {{base}}/api/orders/place
+Content-Type: application/json
+
+{ "userName": "mukesh" }
+
+### place order with empty cart (expect 400)
+POST {{base}}/api/orders/place
+Content-Type: application/json
+
+{ "userName": "nobody" }
+
+### my orders
+GET {{base}}/api/orders/mukesh
+
+### all orders
+GET {{base}}/api/orders
+
+### orders by status
+GET {{base}}/api/orders?status=PLACED
+
+### update order status
+PUT {{base}}/api/orders/PASTE_ORDER_ID/status
+Content-Type: application/json
+
+{ "status": "SHIPPED" }
+
+### cancel order (stock goes back)
+PUT {{base}}/api/orders/PASTE_ORDER_ID/status
+Content-Type: application/json
+
+{ "status": "CANCELLED" }
+
+### bad status (expect 400)
+PUT {{base}}/api/orders/PASTE_ORDER_ID/status
+Content-Type: application/json
+
+{ "status": "FLYING" }
+
+### unknown route (expect 404)
+GET {{base}}/api/nothing
